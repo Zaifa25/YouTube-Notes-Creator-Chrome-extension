@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Notes</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link
+    href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <!-- Bootstrap Icons -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css"
+  />
+  <!-- Custom styles -->
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app-container" id="appContainer">
+
+    <!-- 1. Header -->
+    <header class="app-header d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-youtube header-icon"></i>
+        <h1 class="app-title mb-0">YouTube Notes</h1>
+      </div>
+      <!-- 11. Theme Toggle -->
+      <button id="themeToggleBtn" class="btn btn-sm btn-icon" title="Toggle dark mode">
+        <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+      </button>
+    </header>
+
+    <main class="app-main">
+
+      <!-- Not on YouTube message -->
+      <div id="notOnYoutube" class="empty-state d-none">
+        <i class="bi bi-camera-video-off display-5"></i>
+        <p class="mt-2 mb-0">Open a YouTube video to start taking notes.</p>
+      </div>
+
+      <div id="mainContent" class="d-none">
+
+        <!-- 2. Video Information Card -->
+        <section class="card video-card mb-3">
+          <div class="d-flex gap-2 p-2">
+            <img id="videoThumbnail" class="video-thumb" alt="Video thumbnail" />
+            <div class="flex-grow-1 overflow-hidden">
+              <p id="videoTitle" class="video-title mb-1">Loading…</p>
+              <!-- 3. Live Timestamp Display -->
+              <div class="live-time">
+                <i class="bi bi-stopwatch"></i>
+                <span id="liveTimestamp">00:00</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4 & 5. Note Input Area + Save Button -->
+        <section class="card note-input-card mb-3">
+          <div class="p-2">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label for="noteText" class="form-label small fw-semibold mb-0">
+                Note at <span id="captureTimestamp" class="text-accent">00:00</span>
+              </label>
+              <span class="kbd-hint">Ctrl+Enter to save</span>
+            </div>
+            <textarea
+              id="noteText"
+              class="form-control note-textarea"
+              rows="3"
+              placeholder="Write what's happening at this moment…"
+            ></textarea>
+            <div class="d-flex justify-content-between align-items-center mt-2">
+              <small id="noteError" class="text-danger d-none">Please write something before saving.</small>
+              <button id="saveNoteBtn" class="btn btn-primary btn-sm ms-auto">
+                <i class="bi bi-save2"></i> Save Note
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Search Bar -->
+        <div class="search-wrapper mb-2">
+          <i class="bi bi-search search-icon"></i>
+          <input
+            type="text"
+            id="searchInput"
+            class="form-control search-input"
+            placeholder="Search notes by text or timestamp…"
+          />
+        </div>
+
+        <!-- 7. Statistics Card -->
+        <section class="card stats-card mb-3">
+          <div class="stats-grid">
+            <div class="stat-item">
+              <span class="stat-value" id="statTotal">0</span>
+              <span class="stat-label">Notes</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value" id="statFirst">--:--</span>
+              <span class="stat-label">First</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value" id="statLast">--:--</span>
+              <span class="stat-label">Last</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value" id="statWords">0</span>
+              <span class="stat-label">Words</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Notes List -->
+        <section class="mb-3">
+          <div id="notesList" class="notes-list"></div>
+          <div id="noNotesMsg" class="empty-state-small d-none">
+            <i class="bi bi-journal-x"></i>
+            <p class="mb-0">No notes yet. Add your first one above!</p>
+          </div>
+          <div id="noResultsMsg" class="empty-state-small d-none">
+            <i class="bi bi-search"></i>
+            <p class="mb-0">No notes match your search.</p>
+          </div>
+        </section>
+
+        <!-- 9 & 10. Export / Import Section -->
+        <section class="card io-card mb-3">
+          <div class="p-2">
+            <p class="section-label">Export Notes</p>
+            <div class="d-flex gap-2 mb-2">
+              <button class="btn btn-outline-secondary btn-sm flex-fill" data-export="txt">
+                <i class="bi bi-filetype-txt"></i> TXT
+              </button>
+              <button class="btn btn-outline-secondary btn-sm flex-fill" data-export="json">
+                <i class="bi bi-filetype-json"></i> JSON
+              </button>
+              <button class="btn btn-outline-secondary btn-sm flex-fill" data-export="md">
+                <i class="bi bi-markdown"></i> MD
+              </button>
+            </div>
+            <p class="section-label">Import Notes</p>
+            <input type="file" id="importFile" accept="application/json" class="form-control form-control-sm" />
+            <small id="importStatus" class="d-block mt-1"></small>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- 12. Footer -->
+    <footer class="app-footer">
+      <small>YouTube Notes &copy; 2026 — local-only, no data leaves your browser.</small>
+    </footer>
+  </div>
+
+  <!-- Edit Note Modal -->
+  <div class="modal-overlay d-none" id="editModalOverlay">
+    <div class="modal-box">
+      <h6 class="mb-2">Edit Note</h6>
+      <textarea id="editNoteTextarea" class="form-control note-textarea" rows="3"></textarea>
+      <div class="d-flex justify-content-end gap-2 mt-2">
+        <button class="btn btn-sm btn-outline-secondary" id="cancelEditBtn">Cancel</button>
+        <button class="btn btn-sm btn-primary" id="confirmEditBtn">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay d-none" id="deleteModalOverlay">
+    <div class="modal-box">
+      <h6 class="mb-2">Delete this note?</h6>
+      <p class="text-muted small mb-3">This action cannot be undone.</p>
+      <div class="d-flex justify-content-end gap-2">
+        <button class="btn btn-sm btn-outline-secondary" id="cancelDeleteBtn">Cancel</button>
+        <button class="btn btn-sm btn-danger" id="confirmDeleteBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container for user-friendly messages -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Utility scripts (loaded before popup.js since it depends on them) -->
+  <script src="../utils/storage.js"></script>
+  <script src="../utils/export.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
